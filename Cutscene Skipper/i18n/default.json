@@ -1,0 +1,20 @@
+{
+  "config.general": "General",
+  "config.delay.name": "Delay before skip",
+  "config.delay.tooltip": "How many update ticks to wait before skipping a detected event.",
+  "config.notification-level.name": "Notification level",
+  "config.notification-level.tooltip": "0 = silent, 1 = basic, 2 = detailed.",
+  "config.notification-level.0": "Silent",
+  "config.notification-level.1": "Basic",
+  "config.notification-level.2": "Detailed",
+  "config.skip-unresolved-questions.name": "Skip unresolved questions",
+  "config.skip-unresolved-questions.tooltip": "If disabled, events with choices or menus the heuristic engine can't resolve are left running. Recommended off.",
+  "notifications.skipped": "Cutscene skipped.",
+  "notifications.branch": "Selected branch: {{label}} (score {{score}})",
+  "notifications.money-gained": "+{{amount}}g",
+  "notifications.money-lost": "-{{amount}}g",
+  "notifications.friendship": "{{change}}",
+  "notifications.item-received": "Received: {{item}}",
+  "notifications.item-mailed": "Mailed: {{item}}",
+  "notifications.manual-choice-required": "Manual choice required."
+}

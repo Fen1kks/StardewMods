@@ -1,0 +1,10 @@
+{
+  "Name": "Cutscene Skipper",
+  "Author": "Fen1kks",
+  "Version": "1.0.0",
+  "Description": "Safely skips cutscenes while preserving rewards, friendship changes, event flags, and important player choices. Designed for SMAPI with compatibility-focused parsing and conservative skip logic.",
+  "UniqueID": "Fen1kks.CutsceneSkipper",
+  "EntryDll": "CutsceneSkipper.dll",
+  "MinimumApiVersion": "4.0.0",
+  "UpdateKeys": [ "Nexus:46395" ]
+}

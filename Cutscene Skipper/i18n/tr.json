@@ -1,0 +1,20 @@
+{
+  "config.general": "Genel",
+  "config.delay.name": "Atlama gecikmesi",
+  "config.delay.tooltip": "Algılanan etkinliği atlamadan önce beklenecek update tick sayısı.",
+  "config.notification-level.name": "Bildirim seviyesi",
+  "config.notification-level.tooltip": "0 = sessiz, 1 = temel, 2 = detaylı.",
+  "config.notification-level.0": "Sessiz",
+  "config.notification-level.1": "Temel",
+  "config.notification-level.2": "Detaylı",
+  "config.skip-unresolved-questions.name": "Çözülemeyen seçimleri atla",
+  "config.skip-unresolved-questions.tooltip": "Kapalıysa sezgisel motorun çözemediği seçimli veya menülü sahneler oyuncuya bırakılır. Önerilen: kapalı.",
+  "notifications.skipped": "Ara sahne atlandı.",
+  "notifications.branch": "Seçilen rota: {{label}} (puan {{score}})",
+  "notifications.money-gained": "+{{amount}}g",
+  "notifications.money-lost": "-{{amount}}g",
+  "notifications.friendship": "{{change}}",
+  "notifications.item-received": "Alındı: {{item}}",
+  "notifications.item-mailed": "Postaya gönderildi: {{item}}",
+  "notifications.manual-choice-required": "Elle seçim gerekli."
+}
