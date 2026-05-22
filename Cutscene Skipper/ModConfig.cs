@@ -21,6 +21,18 @@ public sealed class ModConfig
     /// </summary>
     public bool SkipUnresolvedQuestionEvents { get; set; } = false;
 
+    /// <summary>If true, festival and holiday events are left running.</summary>
+    public bool ProtectFestivalEvents { get; set; } = true;
+
+    /// <summary>If true, only events mentioning one of <see cref="NpcNamesToSkip"/> are auto-skipped.</summary>
+    public bool SkipOnlyListedNpcs { get; set; } = false;
+
+    /// <summary>NPC filtering behavior. See <see cref="NpcFilterModes"/>.</summary>
+    public int NpcFilterMode { get; set; } = NpcFilterModes.Disabled;
+
+    /// <summary>Comma-separated NPC internal names used when NPC filtering is enabled.</summary>
+    public string NpcNamesToSkip { get; set; } = string.Empty;
+
     /// <summary>Heuristic score applied per friendship point found in a possible branch.</summary>
     public int FriendshipPointWeight { get; set; } = 1;
 
@@ -41,5 +53,31 @@ public sealed class ModConfig
 
         this.NotificationLevel = Math.Clamp(this.NotificationLevel, 0, 2);
         this.MoneyScoreDivisor = Math.Max(1, this.MoneyScoreDivisor);
+        if (this.SkipOnlyListedNpcs && this.NpcFilterMode == NpcFilterModes.Disabled)
+            this.NpcFilterMode = NpcFilterModes.OnlyListed;
+
+        this.NpcFilterMode = NpcFilterModes.Clamp(this.NpcFilterMode);
+        this.SkipOnlyListedNpcs = this.NpcFilterMode == NpcFilterModes.OnlyListed;
+        this.NpcNamesToSkip = string.Join(", ", this.GetNpcNamesToSkip());
+    }
+
+    public IReadOnlyList<string> GetNpcNamesToSkip()
+    {
+        return (this.NpcNamesToSkip ?? string.Empty)
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+}
+
+internal static class NpcFilterModes
+{
+    public const int Disabled = 0;
+    public const int OnlyListed = 1;
+    public const int ExcludeListed = 2;
+
+    public static int Clamp(int value)
+    {
+        return Math.Clamp(value, Disabled, ExcludeListed);
     }
 }

@@ -16,6 +16,14 @@ namespace AutonomousCutsceneSkipper;
 /// <summary>SMAPI entry point and phase-1 state machine.</summary>
 public sealed class ModEntry : Mod
 {
+    private static readonly string[] NotificationLevelOptions = { "0", "1", "2" };
+    private static readonly string[] NpcFilterModeOptions =
+    {
+        NpcFilterModes.Disabled.ToString(),
+        NpcFilterModes.OnlyListed.ToString(),
+        NpcFilterModes.ExcludeListed.ToString()
+    };
+
     private ModConfig config = null!;
     private EventParser parser = null!;
     private ExternalCommandRegistry externalCommands = null!;
@@ -82,16 +90,14 @@ public sealed class ModEntry : Mod
             max: 60,
             interval: 1);
 
-        gmcm.AddNumberOption(
+        gmcm.AddTextOption(
             this.ModManifest,
-            getValue: () => this.config.NotificationLevel,
-            setValue: value => this.config.NotificationLevel = Math.Clamp(value, 0, 2),
+            getValue: () => Math.Clamp(this.config.NotificationLevel, 0, 2).ToString(),
+            setValue: value => this.config.NotificationLevel = Math.Clamp(ParseOptionValue(value, this.config.NotificationLevel), 0, 2),
             name: () => this.Translate("config.notification-level.name"),
             tooltip: () => this.Translate("config.notification-level.tooltip"),
-            min: 0,
-            max: 2,
-            interval: 1,
-            formatValue: value => this.Translate($"config.notification-level.{Math.Clamp(value, 0, 2)}"));
+            allowedValues: NotificationLevelOptions,
+            formatAllowedValue: value => this.Translate($"config.notification-level.{Math.Clamp(ParseOptionValue(value, 1), 0, 2)}"));
 
         gmcm.AddBoolOption(
             this.ModManifest,
@@ -100,6 +106,29 @@ public sealed class ModEntry : Mod
             name: () => this.Translate("config.skip-unresolved-questions.name"),
             tooltip: () => this.Translate("config.skip-unresolved-questions.tooltip"));
 
+        gmcm.AddBoolOption(
+            this.ModManifest,
+            getValue: () => this.config.ProtectFestivalEvents,
+            setValue: value => this.config.ProtectFestivalEvents = value,
+            name: () => this.Translate("config.skip-festivals.name"),
+            tooltip: () => this.Translate("config.skip-festivals.tooltip"));
+
+        gmcm.AddSectionTitle(this.ModManifest, () => this.Translate("config.npc-filter"));
+        gmcm.AddTextOption(
+            this.ModManifest,
+            getValue: () => NpcFilterModes.Clamp(this.config.NpcFilterMode).ToString(),
+            setValue: value => this.config.NpcFilterMode = NpcFilterModes.Clamp(ParseOptionValue(value, this.config.NpcFilterMode)),
+            name: () => this.Translate("config.npc-filter-mode.name"),
+            tooltip: () => this.Translate("config.npc-filter-mode.tooltip"),
+            allowedValues: NpcFilterModeOptions,
+            formatAllowedValue: value => this.Translate($"config.npc-filter-mode.{NpcFilterModes.Clamp(ParseOptionValue(value, NpcFilterModes.Disabled))}"));
+
+        gmcm.AddTextOption(
+            this.ModManifest,
+            getValue: () => this.config.NpcNamesToSkip ?? string.Empty,
+            setValue: value => this.config.NpcNamesToSkip = value ?? string.Empty,
+            name: () => this.Translate("config.npc-names-to-skip.name"),
+            tooltip: () => this.Translate("config.npc-names-to-skip.tooltip"));
     }
 
     private void OnSaveLoaded(object? sender, SaveLoadedEventArgs e)
@@ -112,6 +141,7 @@ public sealed class ModEntry : Mod
         this.rewardInjector.RemoveDeliveredMailRewards();
     }
 
+    [EventPriority(EventPriority.Low)]
     private void OnUpdateTicked(object? sender, UpdateTickedEventArgs e)
     {
         if (!Context.IsWorldReady)
@@ -131,7 +161,7 @@ public sealed class ModEntry : Mod
         }
 
         if (this.activeSession is null || !ReferenceEquals(this.activeSession.Event, currentEvent))
-            this.activeSession = new ActiveSkipSession(currentEvent);
+            this.activeSession = this.CreateActiveSkipSession(currentEvent);
 
         if (this.activeSession.Completed || this.isProcessingSkip)
             return;
@@ -145,6 +175,14 @@ public sealed class ModEntry : Mod
         this.ProcessAndSkip(this.activeSession);
     }
 
+    private ActiveSkipSession CreateActiveSkipSession(SEvent currentEvent)
+    {
+        string initialLocationName = Game1.currentLocation?.NameOrUniqueName ?? "UnknownLocation";
+        bool startedOnFestivalDay = this.IsFestivalDay();
+
+        return new ActiveSkipSession(currentEvent, initialLocationName, startedOnFestivalDay);
+    }
+
     private void ProcessAndSkip(ActiveSkipSession session)
     {
         this.isProcessingSkip = true;
@@ -155,6 +193,21 @@ public sealed class ModEntry : Mod
             string eventId = EventInspector.GetEventId(currentEvent);
             string locationName = Game1.currentLocation?.NameOrUniqueName ?? "UnknownLocation";
             string[] commands = EventInspector.GetEventCommands(currentEvent);
+
+            if (!this.ShouldSkipFestivalEvent(session, currentEvent, commands, eventId, out string festivalReason))
+            {
+                session.Completed = true;
+                this.Monitor.Log($"Auto-skip ignored for event '{eventId}': {festivalReason}. Initial location: {session.InitialLocationName}.", LogLevel.Info);
+                return;
+            }
+
+            if (!this.ShouldSkipForConfiguredNpcs(currentEvent, commands, out string npcFilterReason))
+            {
+                session.Completed = true;
+                this.Monitor.Log($"Auto-skip ignored for event '{eventId}': {npcFilterReason}.", LogLevel.Trace);
+                return;
+            }
+
             HeuristicSelection selection = this.lookaheadEngine.SelectCommands(commands, eventId, locationName);
 
             if (this.ShouldLeaveUnresolvedQuestionForPlayer(commands, eventId, selection, out string manualReason))
@@ -209,6 +262,74 @@ public sealed class ModEntry : Mod
     private bool WasProcessed(string ledgerKey)
     {
         return Game1.player?.modData.ContainsKey(ledgerKey) == true;
+    }
+
+    private bool ShouldSkipFestivalEvent(ActiveSkipSession session, SEvent currentEvent, string[] commands, string eventId, out string reason)
+    {
+        reason = string.Empty;
+
+        if (!this.config.ProtectFestivalEvents)
+            return true;
+
+        if (session.StartedOnFestivalDay || EventInspector.IsFestivalEvent(currentEvent, commands, eventId) || this.IsFestivalDay())
+        {
+            reason = "festival and holiday event protection is enabled";
+            return false;
+        }
+
+        return true;
+    }
+
+    private bool IsFestivalDay()
+    {
+        try
+        {
+            string festivalAssetName = $"Data/Festivals/{Game1.currentSeason}{Game1.dayOfMonth}";
+            return this.Helper.GameContent.DoesAssetExist<Dictionary<string, string>>(this.Helper.GameContent.ParseAssetName(festivalAssetName));
+        }
+        catch (Exception ex)
+        {
+            this.Monitor.Log($"Could not check festival date data; falling back to event-only festival detection. Error: {ex.Message}", LogLevel.Trace);
+            return false;
+        }
+    }
+
+    private bool ShouldSkipForConfiguredNpcs(SEvent currentEvent, string[] commands, out string reason)
+    {
+        reason = string.Empty;
+
+        int npcFilterMode = NpcFilterModes.Clamp(this.config.NpcFilterMode);
+        if (npcFilterMode == NpcFilterModes.Disabled)
+            return true;
+
+        IReadOnlyList<string> configuredNpcNames = this.config.GetNpcNamesToSkip();
+        if (configuredNpcNames.Count == 0)
+        {
+            if (npcFilterMode == NpcFilterModes.OnlyListed)
+            {
+                reason = "NPC filter is set to only skip listed NPCs, but no NPC names are configured";
+                return false;
+            }
+
+            return true;
+        }
+
+        IReadOnlyList<string> matchingNpcNames = EventNpcMatcher.GetMatchingNpcNames(currentEvent, commands, configuredNpcNames);
+        bool hasConfiguredNpc = matchingNpcNames.Count > 0;
+
+        if (npcFilterMode == NpcFilterModes.OnlyListed && !hasConfiguredNpc)
+        {
+            reason = $"event does not include configured NPCs ({string.Join(", ", configuredNpcNames)})";
+            return false;
+        }
+
+        if (npcFilterMode == NpcFilterModes.ExcludeListed && hasConfiguredNpc)
+        {
+            reason = $"event includes excluded NPCs ({string.Join(", ", matchingNpcNames)})";
+            return false;
+        }
+
+        return true;
     }
 
     private void MarkProcessed(string ledgerKey, string eventId, ParsedEventRewards rewards)
@@ -288,14 +409,25 @@ public sealed class ModEntry : Mod
         return this.Helper.Translation.Get(key).ToString();
     }
 
+    private static int ParseOptionValue(string value, int fallback)
+    {
+        return int.TryParse(value, out int parsed) ? parsed : fallback;
+    }
+
     private sealed class ActiveSkipSession
     {
-        public ActiveSkipSession(SEvent currentEvent)
+        public ActiveSkipSession(SEvent currentEvent, string initialLocationName, bool startedOnFestivalDay)
         {
             this.Event = currentEvent;
+            this.InitialLocationName = initialLocationName;
+            this.StartedOnFestivalDay = startedOnFestivalDay;
         }
 
         public SEvent Event { get; }
+
+        public string InitialLocationName { get; }
+
+        public bool StartedOnFestivalDay { get; }
 
         public int WaitedTicks { get; set; }
 
@@ -328,5 +460,68 @@ internal static class EventInspector
             IEnumerable<string> commands => commands.ToArray(),
             _ => Array.Empty<string>()
         };
+    }
+
+    public static bool IsFestivalEvent(SEvent currentEvent, string[] commands, string eventId)
+    {
+        return currentEvent.isFestival
+               || Game1.isFestival()
+               || HasFestivalData(currentEvent)
+               || IsFestivalAssetName(GetEventSourceAssetName(currentEvent))
+               || IsFestivalId(eventId)
+               || commands.Any(IsFestivalCommand);
+    }
+
+    private static bool HasFestivalData(SEvent currentEvent)
+    {
+        object? assetName = currentEvent.GetType().GetField("festivalDataAssetName", FieldFlags)?.GetValue(currentEvent);
+        if (assetName is string rawAssetName && !string.IsNullOrWhiteSpace(rawAssetName))
+            return true;
+
+        object? festivalData = currentEvent.GetType().GetField("festivalData", FieldFlags)?.GetValue(currentEvent);
+        return festivalData is not null;
+    }
+
+    private static bool IsFestivalAssetName(string assetName)
+    {
+        string normalized = NormalizeAssetName(assetName);
+        return normalized.StartsWith("Data/Festivals/", StringComparison.OrdinalIgnoreCase)
+               || normalized.Contains("/Festivals/", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsFestivalId(string eventId)
+    {
+        if (string.IsNullOrWhiteSpace(eventId))
+            return false;
+
+        string normalized = eventId.Trim();
+        return IsSeasonDayId(normalized, "spring")
+               || IsSeasonDayId(normalized, "summer")
+               || IsSeasonDayId(normalized, "fall")
+               || IsSeasonDayId(normalized, "winter");
+    }
+
+    private static bool IsSeasonDayId(string eventId, string season)
+    {
+        if (!eventId.StartsWith(season, StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        return int.TryParse(eventId[season.Length..], out int day) && day is >= 1 and <= 28;
+    }
+
+    private static bool IsFestivalCommand(string command)
+    {
+        return command.Contains("festival", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string GetEventSourceAssetName(SEvent currentEvent)
+    {
+        object? value = currentEvent.GetType().GetField("fromAssetName", FieldFlags)?.GetValue(currentEvent);
+        return value as string ?? string.Empty;
+    }
+
+    private static string NormalizeAssetName(string assetName)
+    {
+        return assetName.Replace('\\', '/').Trim();
     }
 }

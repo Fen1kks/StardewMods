@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>CutsceneSkipper</AssemblyName>
     <RootNamespace>AutonomousCutsceneSkipper</RootNamespace>
+    <Version>1.1.0</Version>
     <ModFolderName>CutsceneSkipper</ModFolderName>
     <EnableModDeploy>false</EnableModDeploy>
     <NuGetAudit>false</NuGetAudit>
