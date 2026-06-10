@@ -1,0 +1,9 @@
+{
+  "Name": "Pack Junimo",
+  "Author": "Fen1kks",
+  "Version": "0.1.0",
+  "Description": "Adds a Spirit Ring which calls a Pack Junimo, a magical follower with a persistent custom inventory.",
+  "UniqueID": "Fen1kks.PackJunimo",
+  "EntryDll": "PackJunimo.dll",
+  "MinimumApiVersion": "4.0.0"
+}

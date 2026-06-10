@@ -1,0 +1,11 @@
+{
+  "log.initialized": "Pack Junimo başlatıldı.",
+  "item.spirit-ring.name": "Ruh Yüzüğü",
+  "item.spirit-ring.description": "Küçük bir ruh ışığı taşıyan eski bir yüzük. Gizli bir Pack Junimo bu sıcaklığa cevap veriyor gibi.",
+  "mail.wizard-fallback": "Çiftçi @,^Madenin en derin odalarında kendini göstermesi gereken, ruh izi taşıyan bir yüzük var. Daha önce gözünden kaçmış belli ki; bu tür eşyalar çoğu zaman kendini saklar.^Kuleme gel. Aşağıdan seni neyin takip ettiğini anlatacağım.^   -M. Rasmodius[#]Büyücüden bir mektup",
+  "quest.wizard-fallback.title": "Derinlerdeki Yüzük",
+  "quest.wizard-fallback.description": "Büyücü, madenin en derin odasında önemli bir şeyi gözden kaçırmış olabileceğimi söylüyor.",
+  "quest.wizard-fallback.objective": "Büyücü ile konuş.",
+  "hud.wizard-quest-added": "Yeni görev: Derinlerdeki Yüzük",
+  "dialogue.wizard-fallback.complete": "Demek yüzük daha önce gözünden kaçmış. Şaşırtıcı değil. Bu yüzük açgözlülüğe değil, sıcaklığa cevap vermek için yapılmış. Onu yanında taşırsan bağlı ruh seni izler. Bir sandığa koyarsan ruh o sandığın yanında uyur. Parmağına takarsan da sana küçük bir ışık verir."
+}

@@ -3,11 +3,13 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutonomousCutsceneSkipper", "Cutscene Skipper\AutonomousCutsceneSkipper.csproj", "{19F52AA3-8251-4A58-89BA-FCEACF316CBE}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutonomousCutsceneSkipper", "Cutscene Skipper\AutonomousCutsceneSkipper.csproj", "{F422C19C-DA4B-4297-BE42-E68A91B7B1B1}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ICaughtThisContinued", "ICaughtThisContinued", "{2BA4BDF3-1E4E-4B15-AF6A-C48F15268AA4}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ICaughtThisContinued", "ICaughtThisContinued", "{ABD2FCE2-7AFA-4DC7-B627-AB9BC428A7BB}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "I Caught This Continued", "ICaughtThisContinued\ICaughtThis\I Caught This Continued.csproj", "{4E8ACD6A-E861-4920-98BF-FEEF237EFC0D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "I Caught This Continued", "ICaughtThisContinued\ICaughtThis\I Caught This Continued.csproj", "{5979C3FF-9965-443F-8FF6-7FF97AC6C1FF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PackJunimo", "Pack Junimo\PackJunimo.csproj", "{4159CC6F-3856-478B-B85E-411B789FD409}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -18,16 +20,20 @@ Global
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{19F52AA3-8251-4A58-89BA-FCEACF316CBE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{19F52AA3-8251-4A58-89BA-FCEACF316CBE}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{19F52AA3-8251-4A58-89BA-FCEACF316CBE}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{19F52AA3-8251-4A58-89BA-FCEACF316CBE}.Release|Any CPU.Build.0 = Release|Any CPU
-		{4E8ACD6A-E861-4920-98BF-FEEF237EFC0D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{4E8ACD6A-E861-4920-98BF-FEEF237EFC0D}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{4E8ACD6A-E861-4920-98BF-FEEF237EFC0D}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{4E8ACD6A-E861-4920-98BF-FEEF237EFC0D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F422C19C-DA4B-4297-BE42-E68A91B7B1B1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F422C19C-DA4B-4297-BE42-E68A91B7B1B1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F422C19C-DA4B-4297-BE42-E68A91B7B1B1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F422C19C-DA4B-4297-BE42-E68A91B7B1B1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5979C3FF-9965-443F-8FF6-7FF97AC6C1FF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5979C3FF-9965-443F-8FF6-7FF97AC6C1FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5979C3FF-9965-443F-8FF6-7FF97AC6C1FF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5979C3FF-9965-443F-8FF6-7FF97AC6C1FF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4159CC6F-3856-478B-B85E-411B789FD409}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4159CC6F-3856-478B-B85E-411B789FD409}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4159CC6F-3856-478B-B85E-411B789FD409}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4159CC6F-3856-478B-B85E-411B789FD409}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
-		{4E8ACD6A-E861-4920-98BF-FEEF237EFC0D} = {2BA4BDF3-1E4E-4B15-AF6A-C48F15268AA4}
+		{5979C3FF-9965-443F-8FF6-7FF97AC6C1FF} = {ABD2FCE2-7AFA-4DC7-B627-AB9BC428A7BB}
 	EndGlobalSection
 EndGlobal

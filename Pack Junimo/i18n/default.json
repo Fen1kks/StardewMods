@@ -1,0 +1,11 @@
+{
+  "log.initialized": "Pack Junimo initialized.",
+  "item.spirit-ring.name": "Spirit Ring",
+  "item.spirit-ring.description": "An old ring carrying a small spirit light. A hidden Pack Junimo seems to answer its warmth.",
+  "mail.wizard-fallback": "Farmer @,^There is a spirit-touched ring whose presence should have revealed itself near the deepest mine chambers. If it escaped your notice before, that is understandable; such things often hide from plain sight.^Come to my tower. I will explain what followed you back from below.^   -M. Rasmodius[#]A letter from the Wizard",
+  "quest.wizard-fallback.title": "A Ring in the Deep",
+  "quest.wizard-fallback.description": "The Wizard says I may have missed something important in the deepest mine chamber.",
+  "quest.wizard-fallback.objective": "Talk to the Wizard.",
+  "hud.wizard-quest-added": "New quest: A Ring in the Deep",
+  "dialogue.wizard-fallback.complete": "So, the ring eluded you before. Not surprising. It was made to answer warmth, not greed. Keep it with you, and the spirit bound to it will follow. Store it in a chest, and the spirit will sleep beside that chest. Wear it, and it will lend you a small light."
+}
